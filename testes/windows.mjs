@@ -19,13 +19,13 @@ async function abre(exe, erros, dados) {
 }
 const clica = (j, s) => j.evaluate(s => document.querySelector(s).click(), s), foto = (j, n) => j.screenshot({ path: path.join(FOTOS, n + '.png') }).catch(() => {}), lume = j => j.evaluate(() => av().reino.G.vagas[0]?.lume);
 
-async function joga(exe, nome, completo, dados) {
+async function joga(exe, nome, dados) {
   const erros = []; let [a, j] = await abre(exe, erros, dados); ok('abre e mostra o menu', true); await foto(j, nome + '-1-menu');
   await clica(j, '[data-a=vagas]'); await clica(j, '[data-vaga="0"]'); await j.waitForSelector('[data-novo="0:1"]', { state: 'attached' }); await clica(j, '[data-novo="0:1"]');
   ok('começa um jogo novo', await espera(() => j.evaluate(() => { const d = av().reino; if (d.modo === 'cena') { document.getElementById('r-cena').hidden = true; d.aoJogo(); } return d.modo === 'jogo'; }))); await dorme(1500);
   const x = () => j.evaluate(() => av().reino.s.sapos[0].x), x0 = await x(); await j.keyboard.down('KeyD'); await dorme(900); await j.keyboard.up('KeyD'); const x1 = await x(); ok('o sapo anda', x1 > x0 + 20, `${Math.round(x0)} → ${Math.round(x1)}`); await foto(j, nome + '-2-jogo');
   await j.evaluate(() => { av().reino.R.lume = 321; });
-  if (completo) {
+  {
     await j.keyboard.press('Escape'); await clica(j, '#r-pan [data-a=configurar]'); await clica(j, '#r-pan [data-a=linguas]'); await clica(j, '#r-pan [data-lingua="es"]');
     ok('troca de língua na hora', await espera(() => j.evaluate(() => Lingua.atual === 'es' && !!document.querySelector('[data-a=vagas]')).catch(() => false))); ok('trocar de língua não perde progresso', await lume(j) === 321, await lume(j)); await foto(j, nome + '-3-espanhol');
   }
@@ -52,18 +52,16 @@ async function instalador(arq) {
   // abre como a pessoa abriria, sem o Playwright
   const p = spawn(exe, [], { stdio: 'ignore' }), janela = () => ps(`Get-Process -Name '${N}' -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object MainWindowTitle`); await espera(() => janela().includes(T), 60000); await dorme(6000); ok('abre com dois cliques e a janela aparece', p.exitCode === null && janela().includes(T), janela());
   const c32 = roda(inst, '/S'); ok('com o jogo aberto, recusa instalar (código 32)', c32 === 32, c32); spawnSync('taskkill', ['/IM', N + '.exe', '/T', '/F']); await dorme(3000);
-  await joga(exe, id, true); await amigos(exe, id);
+  await joga(exe, id); await amigos(exe, id);
   const r2 = roda(inst, '/S'); ok('instala de novo por cima', r2 === 0 && conta(P) === n, r2); const e = [], [a, j] = await abre(exe, e); ok('progresso continua depois de reinstalar', await lume(j) === 321, await lume(j)); await a.close(); await dorme(2000);
   roda(path.join(P, 'Desinstalar.exe'), '/S'); ok('desinstala tudo', await espera(() => !fs.existsSync(P) && !fs.existsSync(menu), 60000) && !reg(), conta(P)); ok('desinstalar em silêncio guarda o progresso', conta(dados) > 0);
 }
 
 try {
-  if (solta) { grupo = 'Pasta'; const f = fs.readdirSync(pasta).find(x => /^Pulo Regio( Demo)?(\.exe)?$/.test(x)), exe = path.resolve(pasta, f); await joga(exe, 'pasta', true, fs.mkdtempSync(path.join(os.tmpdir(), 'pr-'))); await amigos(exe, 'pasta'); }
+  if (solta) { grupo = 'Pasta'; const f = fs.readdirSync(pasta).find(x => /^Pulo Regio( Demo)?(\.exe)?$/.test(x)), exe = path.resolve(pasta, f); await joga(exe, 'pasta', fs.mkdtempSync(path.join(os.tmpdir(), 'pr-'))); await amigos(exe, 'pasta'); }
   else {
-    const arqs = fs.readdirSync(pasta), inst = arqs.filter(f => /Instalador\.exe$/.test(f)).sort(), zip = arqs.find(f => f.endsWith('.zip'));
+    const inst = fs.readdirSync(pasta).filter(f => /Instalador\.exe$/.test(f)).sort(); grupo = 'Release'; ok('tem instalador', inst.length > 0, inst.join(', '));
     for (const f of inst) try { await instalador(f); } catch (e) { ok('terminou o teste', false, e.message); }
-    if (!inst.length && zip) { grupo = 'Programa em zip'; ps(`Expand-Archive -LiteralPath '${path.resolve(pasta, zip)}' -DestinationPath solto -Force`); const f = fs.readdirSync('solto', { recursive: true }).find(x => /Pulo Regio\.exe$/.test(x)); await joga(path.resolve('solto', f), 'zip', false, fs.mkdtempSync(path.join(os.tmpdir(), 'pr-'))); }
-    if (!inst.length) { grupo = 'Release'; const m = 'esta release não tem nenhum arquivo terminado em Instalador.exe'; if (process.env.GITHUB_EVENT_NAME === 'push') console.log('::notice::' + m + ', então a instalação não foi testada'); else ok('tem instalador', false, m); }
   }
 } catch (e) { ok('terminou o teste', false, e.message); }
 const so = WIN ? ps('$o = Get-CimInstance Win32_OperatingSystem; "$($o.Caption) $($o.Version) $($o.OSArchitecture)"') : os.release(), txt = `## ${process.env.VERSAO_TESTADA || 'teste'} em ${so}\n\n${linhas.length - mal} de ${linhas.length} conferências passaram.\n\n| | Parte | Conferência | Detalhe |\n|---|---|---|---|\n${linhas.join('\n')}\n`;

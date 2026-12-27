@@ -14,7 +14,31 @@ on:
 permissions:
   contents: read
 jobs:
+  procurar:
+    name: Procurar o instalador
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      versao: ${{ steps.v.outputs.versao }}
+      tem: ${{ steps.v.outputs.tem }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PEDIDA: ${{ github.event.release.tag_name || inputs.versao }}
+        run: |
+          v="$PEDIDA"
+          [ -n "$v" ] || v=$(gh release view --json tagName --jq .tagName)
+          n=$(gh release view "$v" --json assets --jq '[.assets[].name | select(endswith("Instalador.exe"))] | length')
+          echo "versao=$v" >> "$GITHUB_OUTPUT"
+          if [ "$n" -gt 0 ]; then echo "tem=sim" >> "$GITHUB_OUTPUT"; echo "$v: $n instalador(es)" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          echo "**Nada foi testado:** a release $v não tem nenhum arquivo terminado em Instalador.exe." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Nada foi testado: a release $v não tem instalador"
+          [ "$GITHUB_EVENT_NAME" = push ]
   testar:
+    needs: procurar
+    if: needs.procurar.outputs.tem == 'sim'
     name: ${{ matrix.nome }}
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 25
@@ -33,18 +57,16 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSAO: ${{ github.event.release.tag_name || inputs.versao }}
+          VERSAO_TESTADA: ${{ needs.procurar.outputs.versao }}
         run: |
-          $v = $env:VERSAO
-          if (-not $v) { $v = gh release view --json tagName --jq .tagName }
-          if (-not $v) { throw 'Nenhuma release encontrada' }
-          gh release download $v -D arquivos
-          if ($LASTEXITCODE) { throw "Não deu para baixar $v" }
-          "VERSAO_TESTADA=$v" >> $env:GITHUB_ENV
+          gh release download $env:VERSAO_TESTADA -D arquivos -p '*Instalador.exe' -p 'SHA256SUMS.txt'
+          if ($LASTEXITCODE) { throw "Não deu para baixar $env:VERSAO_TESTADA" }
           Get-ChildItem arquivos | Select-Object Name, Length
       - name: Preparar
         run: npm install --no-save --no-audit --no-fund playwright-core@1.63.0
       - name: Instalar, jogar e desinstalar
+        env:
+          VERSAO_TESTADA: ${{ needs.procurar.outputs.versao }}
         run: node testes/windows.mjs arquivos fotos
       - name: Guardar as fotos
         if: always()
