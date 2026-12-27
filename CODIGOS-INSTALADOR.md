@@ -1,6 +1,6 @@
 # Códigos de retorno do instalador / Installer return codes
 
-**Pulo Régio Demo 1.7.1** (Windows x64)
+**Pulo Régio Demo 1.7.2** (Windows x64)
 
 [Português](#português) | [English](#english)
 
@@ -10,9 +10,9 @@
 
 O instalador devolve um número quando termina. **O código `0` significa sucesso.** Qualquer outro código desta página significa que a instalação não foi concluída.
 
-Arquivo documentado: `Pulo-Regio-Demo-1.7.1-Windows-x64-Instalador.exe`
+Arquivo documentado: `Pulo-Regio-Demo-1.7.2-Windows-x64-Instalador.exe`
 
-SHA-256: `ed616a90eeeaec4c11335f6ee9e57f2088895a49c9229fe5b0711614997eb5b0`
+SHA-256: `b4c9ab167da222a1dbab256eb7fd71d5c474c1746773d1085f836fc0b7637455`
 
 Instalação silenciosa: `/S` (com S maiúsculo).
 
@@ -86,8 +86,8 @@ O que fazer: instale em um computador com uma dessas versões do Windows.
 
 ### Como os códigos foram confirmados
 
-- **Windows real:** teste automático no Windows Server 2022, no Windows Server 2025 e no Windows 11 para ARM, em 27/12/2026. [Ver o teste](https://github.com/marcelidograu/pulo-regio-releases/actions/runs/52057664119).
-- **Ambiente simulado:** o mesmo arquivo rodou no Wine, um programa que imita o Windows no Linux, e cada situação foi provocada de propósito. Esses códigos ainda não foram vistos em um Windows real.
+- **Windows real:** teste automático da versão 1.7.1, que usa o mesmo programa de instalação, no Windows Server 2022, no Windows Server 2025 e no Windows 11 para ARM, em 27/12/2026. [Ver o teste](https://github.com/marcelidograu/pulo-regio-releases/actions/runs/52057664119).
+- **Ambiente simulado:** o instalador da 1.7.1 rodou no Wine, um programa que imita o Windows no Linux, e cada situação foi provocada de propósito. Esses códigos ainda não foram vistos em um Windows real.
 - **Sem registro de teste:** Windows 10 e Windows 11 em computador comum (x64).
 
 ---
@@ -96,9 +96,9 @@ O que fazer: instale em um computador com uma dessas versões do Windows.
 
 The installer returns a number when it finishes. **Code `0` means success.** Any other code on this page means the installation was not completed.
 
-Documented file: `Pulo-Regio-Demo-1.7.1-Windows-x64-Instalador.exe`
+Documented file: `Pulo-Regio-Demo-1.7.2-Windows-x64-Instalador.exe`
 
-SHA-256: `ed616a90eeeaec4c11335f6ee9e57f2088895a49c9229fe5b0711614997eb5b0`
+SHA-256: `b4c9ab167da222a1dbab256eb7fd71d5c474c1746773d1085f836fc0b7637455`
 
 Silent install: `/S` (capital S).
 
@@ -172,6 +172,6 @@ What to do: install it on a computer with one of these Windows versions.
 
 ### How the codes were confirmed
 
-- **Real Windows:** automated test on Windows Server 2022, Windows Server 2025 and Windows 11 on ARM, on December 27, 2026. [See the test](https://github.com/marcelidograu/pulo-regio-releases/actions/runs/52057664119).
-- **Simulated environment:** the same file ran on Wine, a program that imitates Windows on Linux, and each situation was caused on purpose. These codes have not yet been seen on real Windows.
+- **Real Windows:** automated test of version 1.7.1, which uses the same installer program, on Windows Server 2022, Windows Server 2025 and Windows 11 on ARM, on December 27, 2026. [See the test](https://github.com/marcelidograu/pulo-regio-releases/actions/runs/52057664119).
+- **Simulated environment:** the 1.7.1 installer ran on Wine, a program that imitates Windows on Linux, and each situation was caused on purpose. These codes have not yet been seen on real Windows.
 - **No test on record:** Windows 10, and Windows 11 on a regular (x64) computer.

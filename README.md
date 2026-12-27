@@ -30,7 +30,7 @@ Não precisa de senha de administrador nem de internet, a não ser para jogar co
 Abra o PowerShell na pasta do download e rode:
 
 ```powershell
-Get-FileHash .\Pulo-Regio-Demo-1.7.1-Windows-x64-Instalador.exe -Algorithm SHA256
+Get-FileHash .\Pulo-Regio-Demo-1.7.2-Windows-x64-Instalador.exe -Algorithm SHA256
 ```
 
 O código precisa ser igual ao do arquivo [SHA256SUMS.txt](SHA256SUMS.txt). Se for diferente, apague o arquivo e baixe de novo.
@@ -48,7 +48,7 @@ O convite leva o endereço de internet do seu computador, então mande só para 
 
 ## Instalação silenciosa
 ```
-Pulo-Regio-Demo-1.7.1-Windows-x64-Instalador.exe /S
+Pulo-Regio-Demo-1.7.2-Windows-x64-Instalador.exe /S
 ```
 `/D=C:\Pasta` escolhe a pasta e precisa ser o último parâmetro, sem aspas.
 

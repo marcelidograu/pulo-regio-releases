@@ -1,1 +1,1 @@
-ed616a90eeeaec4c11335f6ee9e57f2088895a49c9229fe5b0711614997eb5b0  Pulo-Regio-Demo-1.7.1-Windows-x64-Instalador.exe
+b4c9ab167da222a1dbab256eb7fd71d5c474c1746773d1085f836fc0b7637455  Pulo-Regio-Demo-1.7.2-Windows-x64-Instalador.exe
