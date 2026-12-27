@@ -45,7 +45,7 @@ async function amigos(exe, nome) {
 async function instalador(arq) {
   const demo = /Demo/.test(arq), N = demo ? 'Pulo Regio Demo' : 'Pulo Regio', T = demo ? 'Pulo Régio Demo' : 'Pulo Régio', id = demo ? 'demo' : 'jogo', inst = path.resolve(pasta, arq), P = path.join(process.env.LOCALAPPDATA, 'Programs', N), exe = path.join(P, N + '.exe'), dados = path.join(process.env.APPDATA, T), menu = path.join(process.env.APPDATA, 'Microsoft/Windows/Start Menu/Programs', T + '.lnk');
   const reg = () => ps(`(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PuloRegio${demo ? 'Demo' : ''}' -ErrorAction SilentlyContinue).DisplayVersion`); grupo = demo ? 'Demo' : 'Jogo completo';
-  const somas = path.join(pasta, 'SHA256SUMS.txt'), certo = fs.existsSync(somas) && fs.readFileSync(somas, 'utf8').split(/\r?\n/).find(l => l.endsWith(arq))?.split(/\s+/)[0], h = await sha(inst); ok('arquivo igual ao SHA256SUMS.txt', h === certo, h);
+  const somas = [path.join(pasta, 'SHA256SUMS.txt'), 'SHA256SUMS.txt'].find(f => fs.existsSync(f)) || '', certo = fs.existsSync(somas) && fs.readFileSync(somas, 'utf8').split(/\r?\n/).find(l => l.endsWith(arq))?.split(/\s+/)[0], h = await sha(inst); ok('arquivo igual ao SHA256SUMS.txt', h === certo, h);
   console.log('assinatura:', ps(`(Get-AuthenticodeSignature '${inst}').Status`));
   const r = roda(inst, '/S'); if (!ok('instala em modo silencioso (código 0)', r === 0 && fs.existsSync(exe), r)) return;
   const n = conta(P), v = reg(); ok('versão no Windows igual à do arquivo', !!v && arq.includes(v), v); ok('atalho no menu Iniciar', fs.existsSync(menu));
