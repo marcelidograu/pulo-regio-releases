@@ -1,0 +1,4 @@
+# Os instaladores vão em Releases, nunca no repositório
+*.exe
+*.zip
+*.msix
