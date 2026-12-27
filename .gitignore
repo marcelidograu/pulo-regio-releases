@@ -2,3 +2,7 @@
 *.exe
 *.zip
 *.msix
+arquivos/
+fotos/
+solto/
+node_modules/

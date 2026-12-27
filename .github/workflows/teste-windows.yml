@@ -1,0 +1,55 @@
+# Baixa os arquivos da release, instala e joga em Windows de verdade. Não publica nem altera nada.
+name: Teste no Windows
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão, como v1.7.1 (vazio: a mais nova)'
+        required: false
+  push:
+    branches: [main]
+    paths: ['.github/workflows/teste-windows.yml', 'testes/**']
+permissions:
+  contents: read
+jobs:
+  testar:
+    name: ${{ matrix.nome }}
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { maquina: windows-2022, nome: Windows Server 2022 }
+          - { maquina: windows-2025, nome: Windows Server 2025 }
+          - { maquina: windows-11-arm, nome: Windows 11 (ARM) }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Baixar os arquivos da release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ github.event.release.tag_name || inputs.versao }}
+        run: |
+          $v = $env:VERSAO
+          if (-not $v) { $v = gh release view --json tagName --jq .tagName }
+          if (-not $v) { throw 'Nenhuma release encontrada' }
+          gh release download $v -D arquivos
+          if ($LASTEXITCODE) { throw "Não deu para baixar $v" }
+          "VERSAO_TESTADA=$v" >> $env:GITHUB_ENV
+          Get-ChildItem arquivos | Select-Object Name, Length
+      - name: Preparar
+        run: npm install --no-save --no-audit --no-fund playwright-core@1.63.0
+      - name: Instalar, jogar e desinstalar
+        run: node testes/windows.mjs arquivos fotos
+      - name: Guardar as fotos
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fotos-${{ matrix.maquina }}
+          path: fotos
+          if-no-files-found: ignore
