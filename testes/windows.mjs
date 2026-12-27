@@ -6,7 +6,7 @@ const WIN = process.platform === 'win32', args = process.argv.slice(2), solta = 
 let mal = 0, grupo = '';
 const ok = (nome, v, x = '') => { if (!v) mal++; console.log(`${v ? 'ok    ' : 'FALHOU'} ${grupo}: ${nome}${x === '' ? '' : ' [' + x + ']'}`); linhas.push(`| ${v ? '✅' : '❌'} | ${grupo} | ${nome} | ${String(x).replace(/[|\r\n]+/g, ' ').slice(0, 200)} |`); return v; };
 const dorme = ms => new Promise(r => setTimeout(r, ms)), espera = async (f, ms = 30000) => { for (const fim = Date.now() + ms; Date.now() < fim; await dorme(300)) if (await f()) return true; return false; };
-const ps = c => spawnSync('powershell', ['-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8; ' + c], { encoding: 'utf8', timeout: 120000 }).stdout?.trim() ?? '';
+const ps = c => spawnSync('powershell', ['-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8; ' + c], { encoding: 'utf8', timeout: 120000, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toLowerCase() !== 'psmodulepath')) }).stdout?.trim() ?? '';
 const roda = (exe, ...a) => spawnSync(exe, a, { timeout: 300000 }).status, conta = d => fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).length : 0;
 const sha = f => new Promise((s, n) => { const h = createHash('sha256'); fs.createReadStream(f).on('data', d => h.update(d)).on('end', () => s(h.digest('hex'))).on('error', n); });
 fs.mkdirSync(FOTOS, { recursive: true });
@@ -53,6 +53,8 @@ async function instalador(arq) {
   const p = spawn(exe, [], { stdio: 'ignore' }), janela = () => ps(`Get-Process -Name '${N}' -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object MainWindowTitle`); await espera(() => janela().includes(T), 60000); await dorme(6000); ok('abre com dois cliques e a janela aparece', p.exitCode === null && janela().includes(T), janela());
   const c32 = roda(inst, '/S'); ok('com o jogo aberto, recusa instalar (código 32)', c32 === 32, c32); spawnSync('taskkill', ['/IM', N + '.exe', '/T', '/F']); await dorme(3000);
   await joga(exe, id); await amigos(exe, id);
+  // o instalador recusa enquanto sobrar algum processo do jogo: mede quanto ele leva para sumir depois de fechar
+  const vivos = () => +ps(`@(Get-Process -Name '${N}' -ErrorAction SilentlyContinue).Count`), t0 = Date.now(), logo = vivos(); ok('o jogo fecha por completo', await espera(() => vivos() === 0, 60000), `${logo} processos ao fechar, 0 depois de ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const r2 = roda(inst, '/S'); ok('instala de novo por cima', r2 === 0 && conta(P) === n, r2); const e = [], [a, j] = await abre(exe, e); ok('progresso continua depois de reinstalar', await lume(j) === 321, await lume(j)); await a.close(); await dorme(2000);
   roda(path.join(P, 'Desinstalar.exe'), '/S'); ok('desinstala tudo', await espera(() => !fs.existsSync(P) && !fs.existsSync(menu), 60000) && !reg(), conta(P)); ok('desinstalar em silêncio guarda o progresso', conta(dados) > 0);
 }
