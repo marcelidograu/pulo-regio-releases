@@ -66,5 +66,8 @@ Pulo-Regio-Demo-1.7.2-Windows-x64-Instalador.exe /S
 ## Teste automático
 A cada versão publicada, o [Teste no Windows](https://github.com/marcelidograu/pulo-regio-releases/actions/workflows/teste-windows.yml) baixa o instalador, instala, joga um pouco, liga dois jogos no modo com amigo e desinstala. Ele roda no Windows Server 2022, no Windows Server 2025 e no Windows 11 para ARM.
 
+## Privacidade
+O jogo não tem conta, anúncios nem medição de uso. Veja a [política de privacidade](PRIVACIDADE.md).
+
 ## Programas de outras pessoas
 O jogo usa o [Electron](https://www.electronjs.org/) (licença MIT) e o Chromium. As licenças ficam na pasta do jogo, nos arquivos `LICENSE` e `LICENSES.chromium.html`. As letras Nunito e Titan One usam a SIL Open Font License.
